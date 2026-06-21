@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tajenka → brute</title>
+<style>
+  :root { --bg:#000600; --panel:rgba(6,20,11,.78); --ink:#36ff7a; --mut:#1f9a55; --acc:#00ff41; --line:#0e3f22; --warn:#ffb000; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.55 ui-monospace, "Cascadia Code", "Courier New", monospace; background:var(--bg); color:var(--ink); position:relative; z-index:0; }
+  canvas#matrix { position:fixed; inset:0; width:100%; height:100%; z-index:-1; opacity:.18; }
+  ::selection { background:rgba(0,255,65,.28); }
+  ::-webkit-scrollbar { width:10px; height:10px; }
+  ::-webkit-scrollbar-thumb { background:var(--line); border-radius:6px; }
+  ::-webkit-scrollbar-track { background:transparent; }
+  header { padding:18px 22px; border-bottom:1px solid var(--line); background:linear-gradient(180deg, rgba(0,255,65,.05), transparent); }
+  h1 { margin:0; font-size:18px; color:var(--acc); text-shadow:0 0 10px rgba(0,255,65,.55); letter-spacing:.04em; }
+  header p { margin:6px 0 0; color:var(--mut); font-size:12.5px; }
+  .cursor { display:inline-block; width:.6ch; background:var(--acc); box-shadow:0 0 8px var(--acc); animation:blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity:0; } }
+  main { padding:18px 22px; max-width:1100px; }
+  textarea { width:100%; height:160px; resize:vertical; background:rgba(0,8,3,.7); color:var(--ink);
+             border:1px solid var(--line); border-radius:4px; padding:10px; font:12px/1.45 ui-monospace, monospace; outline:none; }
+  textarea:focus { border-color:var(--acc); box-shadow:0 0 12px rgba(0,255,65,.25); }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:10px 0; }
+  button { background:transparent; color:var(--acc); border:1px solid var(--acc); border-radius:4px; padding:8px 14px;
+           font-weight:600; font-family:inherit; cursor:pointer; text-transform:uppercase; letter-spacing:.08em;
+           text-shadow:0 0 6px rgba(0,255,65,.6); box-shadow:0 0 8px rgba(0,255,65,.1) inset; transition:.12s; }
+  button:hover { background:rgba(0,255,65,.12); box-shadow:0 0 16px rgba(0,255,65,.4); }
+  button.ghost { color:var(--mut); border-color:var(--line); text-shadow:none; }
+  button.ghost:hover { color:var(--ink); border-color:var(--ink); box-shadow:0 0 12px rgba(0,255,65,.2); }
+  button:active { transform: translateY(1px); }
+  button:disabled { opacity:.45; cursor:default; box-shadow:none; }
+  .err { color:var(--warn); text-shadow:0 0 6px rgba(255,176,0,.4); }
+  section { background:var(--panel); border:1px solid var(--line); border-radius:4px; padding:14px 16px; margin:16px 0;
+            box-shadow:0 0 24px rgba(0,255,65,.05), 0 0 0 1px rgba(0,255,65,.03) inset; backdrop-filter:blur(2px); }
+  section h2 { margin:0 0 10px; font-size:13px; text-transform:uppercase; letter-spacing:.1em; color:var(--mut); }
+  section h2::before { content:"> "; color:var(--acc); }
+  .tajenka-word { font:22px ui-monospace, monospace; letter-spacing:.22em; color:var(--acc); text-shadow:0 0 12px rgba(0,255,65,.6); }
+  table { width:100%; border-collapse:collapse; }
+  th, td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--mut); font-weight:600; font-size:11.5px; text-transform:uppercase; letter-spacing:.05em; }
+  code, .mono { font-family: ui-monospace, monospace; }
+  .tmpl { font-size:15px; letter-spacing:.12em; }
+  .known { color:var(--acc); text-shadow:0 0 8px rgba(0,255,65,.6); }
+  .unk { color:var(--mut); }
+  .cmd { font-family: ui-monospace, monospace; font-size:12.5px; background:rgba(0,8,3,.7); border:1px solid var(--line);
+         border-radius:6px; padding:6px 8px; white-space:pre-wrap; word-break:break-all; }
+  .groups { display:flex; gap:14px; flex-wrap:wrap; }
+  .grp { background:#1b1c21; border:1px solid var(--line); border-radius:8px; padding:8px 10px; }
+  .grp label { display:block; color:var(--mut); font-size:11px; margin-bottom:4px; }
+  .grp input { width:46px; text-align:center; font:16px ui-monospace, monospace; text-transform:uppercase;
+               background:var(--panel); color:var(--ink); border:1px solid var(--line); border-radius:6px; padding:5px; }
+  .grp .cells { font-size:11px; color:var(--mut); margin-top:5px; }
+  .pill { display:inline-block; font-size:11px; color:var(--mut); border:1px solid var(--line); border-radius:999px; padding:0 7px; margin-left:6px; }
+  .copyall { margin-top:8px; }
+  small.note { color:var(--mut); }
+  #solvebar label { color:var(--mut); font-size:12px; }
+  #solvebar input { background:var(--panel); color:var(--ink); border:1px solid var(--line); border-radius:6px; padding:5px; }
+  .unitrow { display:flex; align-items:center; gap:10px; padding:6px 0; border-bottom:1px solid var(--line); font-size:13px; }
+  .unitrow .nm { width:74px; color:var(--mut); }
+  .badge { font-size:11px; padding:1px 8px; border-radius:999px; border:1px solid var(--line); color:var(--mut); }
+  .badge.searching { color:var(--warn); border-color:var(--warn); }
+  .badge.solved { color:var(--acc); border-color:var(--acc); }
+  .badge.failed { color:#e0533e; border-color:#e0533e; }
+  .unitrow .w { font-family:ui-monospace, monospace; letter-spacing:.12em; }
+  .unitrow .sp { margin-left:auto; color:var(--mut); font-size:11px; font-family:ui-monospace, monospace; }
+</style>
+</head>
+<body>
+<canvas id="matrix"></canvas>
+<header>
+  <h1>tajenka@brute:~$ ./crack_tajenka<span class="cursor">&nbsp;</span></h1>
+  <p>// paste page source (Ctrl+U → select all → copy) — parsed as a string, no live DOM. then PARSE, then SOLVE.</p>
+</header>
+<main>
+  <textarea id="src" placeholder="Paste page source here…"></textarea>
+  <div class="row">
+    <button id="parse">Parse</button>
+    <button id="load" class="ghost">Load example</button>
+    <button id="clear" class="ghost">Clear</button>
+    <span id="status" class="err"></span>
+  </div>
+  <div id="out"></div>
+  <div id="solvebar" class="row" style="display:none">
+    <button id="solve">Solve in browser (wasm)</button>
+    <label>workers <input id="workers" type="number" min="1" max="32" value="4"></label>
+    <span id="solvenote" class="err"></span>
+  </div>
+  <div id="solveout"></div>
+</main>
+
+<script src="brute-solver.js"></script>
+<script src="auto-solver.js"></script>
+<script>
+"use strict";
+
+// ---- parsing (pure string in, data out; DOMParser builds an inert document) ----
+
+function extractHashe(source) {
+  // like the devtools snippet (/hashe: (\[.+\])/ then ' -> " then JSON.parse),
+  // but scan every match and keep the first that parses to a non-empty string
+  // array, so stray brackets (comments, other "hashe:" text) are skipped
+  const re = /hashe:\s*(\[[^\]]*\])/g;
+  let m;
+  while ((m = re.exec(source))) {
+    try {
+      const arr = JSON.parse(m[1].replace(/'/g, '"'));
+      if (Array.isArray(arr) && arr.length && arr.every(x => typeof x === "string")) return arr;
+    } catch (e) { /* not the real one, keep scanning */ }
+  }
+  return [];
+}
+
+function extractCells(source) {
+  const doc = new DOMParser().parseFromString(source, "text/html");
+  const cells = [];
+  doc.querySelectorAll('input[id^="znak-"]').forEach(inp => {
+    const m = inp.id.match(/^znak-(\d+)-(\d+)$/);
+    if (!m) return;
+    const td = inp.closest("td");
+    cells.push({
+      row: +m[1],
+      col: +m[2],
+      value: (inp.getAttribute("value") || "").trim(),
+      pomoc: td ? td.getAttribute("data-pomoc") : null,
+      vowel: !!(td && td.classList.contains("tajenka-samohlaska")),
+      highlight: !!(td && td.classList.contains("tajenka-zvyrazneno")),
+    });
+  });
+  return cells;
+}
+
+function parse(source) {
+  const hashe = extractHashe(source);
+  const cells = extractCells(source);
+
+  // group cells into rows, sorted by column
+  const rowsMap = {};
+  cells.forEach(c => (rowsMap[c.row] = rowsMap[c.row] || []).push(c));
+  const rowNums = Object.keys(rowsMap).map(Number).sort((a, b) => a - b);
+  rowNums.forEach(r => rowsMap[r].sort((a, b) => a.col - b.col));
+
+  // data-pomoc groups: every cell with the same number shares one character
+  const groups = {}; // pomoc -> { auto: letter|null, cells: [{row,col}] }
+  cells.forEach(c => {
+    if (!c.pomoc) return;
+    const g = groups[c.pomoc] || (groups[c.pomoc] = { auto: null, cells: [] });
+    g.cells.push({ row: c.row, col: c.col });
+    if (c.value) g.auto = c.value.toLowerCase();
+  });
+
+  // tajenka = highlighted cell of each row, top to bottom
+  const tajenka = rowNums.map(r => {
+    const h = rowsMap[r].find(c => c.highlight);
+    return h && h.value ? h.value : "·";
+  }).join("");
+
+  return { hashe, rowsMap, rowNums, groups, tajenka };
+}
+
+// ---- rendering ----
+
+const overrides = {}; // pomoc -> user-entered letter
+
+function letterFor(cell, groups) {
+  if (cell.value) return cell.value.toLowerCase();
+  if (cell.pomoc) {
+    const o = (overrides[cell.pomoc] || "").trim().toLowerCase();
+    if (o) return o;
+    if (groups[cell.pomoc] && groups[cell.pomoc].auto) return groups[cell.pomoc].auto;
+  }
+  return null;
+}
+
+function templateFor(rowCells, groups) {
+  return rowCells.map(c => letterFor(c, groups) || "-").join("");
+}
+
+function lineFields(hasheLine) {
+  const items = String(hasheLine).split(",");
+  const hash = items[0];
+  const hint = items[items.length - 1];
+  // word length: the decanon hint has one base36 digit per character
+  const len = hint ? hint.length : items.length - 2;
+  return { hash, hint, len, variants: items.length };
+}
+
+function esc(s) { return s.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c])); }
+
+function tmplHtml(t) {
+  return [...t].map(ch => ch === "-" ? '<span class="unk">·</span>' : '<span class="known">' + esc(ch) + "</span>").join("");
+}
+
+function render(model) {
+  const out = document.getElementById("out");
+  const { hashe, rowsMap, rowNums, groups, tajenka } = model;
+
+  if (!hashe.length && !rowNums.length) {
+    out.innerHTML = '<p class="err">Nothing found. Make sure you pasted the full source (it must contain the <code>hashe:</code> script and the <code>znak-*</code> inputs).</p>';
+    return;
+  }
+
+  // hashe[0] = the tajenka word itself; hashe[k] = row k
+  const rowFor = {};        // row number -> hashe line
+  let tajenkaLine = null;
+  if (hashe.length === rowNums.length + 1) {
+    tajenkaLine = hashe[0];
+    rowNums.forEach((r, i) => (rowFor[r] = hashe[i + 1]));
+  } else {
+    // fallback: map by order
+    rowNums.forEach((r, i) => (rowFor[r] = hashe[i]));
+  }
+
+  const commands = [];
+  let html = "";
+
+  // shared-character groups panel
+  const gkeys = Object.keys(groups).sort();
+  if (gkeys.length) {
+    html += '<section><h2>Shared characters (data-pomoc)</h2><div class="groups">';
+    gkeys.forEach(k => {
+      const g = groups[k];
+      const val = (overrides[k] != null ? overrides[k] : (g.auto || "")).toUpperCase();
+      const cellList = g.cells.map(c => c.row + "-" + c.col).join(", ");
+      html += '<div class="grp"><label>group ' + esc(k) + '</label>' +
+        '<input data-pomoc="' + esc(k) + '" maxlength="2" value="' + esc(val) + '">' +
+        '<div class="cells">' + esc(cellList) + "</div></div>";
+    });
+    html += "</div><small class=\"note\">Type a letter to fill every cell in that group across all rows; templates &amp; commands update live.</small></section>";
+  }
+
+  // tajenka
+  html += '<section><h2>Tajenka</h2><span class="tajenka-word">' + tmplHtml(tajenka) + "</span>";
+  if (tajenkaLine) {
+    const f = lineFields(tajenkaLine);
+    const t = tajenka.replace(/·/g, "-").toLowerCase();
+    const second = (t.length === f.len && /[a-zá-ž]/i.test(t)) ? t : f.len;
+    const cmd = "./brute " + f.hash + " " + second + " " + f.hint;
+    commands.push(cmd);
+    html += '<div class="cmd" style="margin-top:8px">' + esc(cmd) + "</div>";
+  }
+  html += "</section>";
+
+  // rows table
+  html += '<section><h2>Rows</h2><table><thead><tr>' +
+    "<th>#</th><th>len</th><th>vowels</th><th>template</th><th>hash</th><th>decanon</th><th>variants</th><th>brute command</th>" +
+    "</tr></thead><tbody>";
+
+  rowNums.forEach(r => {
+    const cells = rowsMap[r];
+    const line = rowFor[r];
+    const tmpl = templateFor(cells, groups);
+    const vowels = cells.map(c => (c.vowel ? "V" : "·")).join("");
+    let hashTxt = "—", hintTxt = "—", variants = "—", cmdHtml = '<span class="err">no hash line</span>';
+    if (line != null) {
+      const f = lineFields(line);
+      hashTxt = f.hash; hintTxt = f.hint; variants = f.variants - 2;
+      // prefer the template (uses known letters); fall back to bare length on a mismatch
+      const second = (tmpl.length === f.len) ? tmpl : f.len;
+      const cmd = "./brute " + f.hash + " " + second + " " + f.hint;
+      commands.push(cmd);
+      cmdHtml = '<span class="cmd">' + esc(cmd) + "</span>";
+    }
+    html += "<tr><td>" + r + "</td><td>" + cells.length + '</td>' +
+      '<td class="mono unk">' + esc(vowels) + "</td>" +
+      '<td class="tmpl">' + tmplHtml(tmpl) + "</td>" +
+      '<td class="mono">' + esc(hashTxt) + "</td>" +
+      '<td class="mono unk">' + esc(hintTxt) + "</td>" +
+      "<td>" + variants + "</td>" +
+      "<td>" + cmdHtml + "</td></tr>";
+  });
+  html += "</tbody></table></section>";
+
+  // copy-all
+  html += '<section><h2>All commands</h2><div class="cmd" id="allcmd">' + esc(commands.join("\n")) + "</div>" +
+    '<div class="copyall"><button id="copy">Copy all</button></div></section>';
+
+  out.innerHTML = html;
+
+  // wire up group inputs (live propagation)
+  out.querySelectorAll(".grp input").forEach(inp => {
+    inp.addEventListener("input", () => {
+      overrides[inp.getAttribute("data-pomoc")] = inp.value;
+      render(model);
+    });
+  });
+  const copy = document.getElementById("copy");
+  if (copy) copy.addEventListener("click", () => {
+    navigator.clipboard.writeText(commands.join("\n")).then(() => {
+      copy.textContent = "Copied!";
+      setTimeout(() => (copy.textContent = "Copy all"), 1200);
+    });
+  });
+}
+
+// ---- in-browser auto-solve (wasm worker pool) ----
+
+const chDisplay = (s) => (s || "").replace(/χ/g, "ch");
+function fmtSpeed(sp) {
+  let u = "";
+  if (sp > 1e6) { sp /= 1e6; u = "M"; } else if (sp > 1e3) { sp /= 1e3; u = "k"; }
+  return sp.toFixed(1) + u + "/s";
+}
+
+async function startSolve() {
+  if (!model) return;
+  const btn = document.getElementById("solve");
+  const note = document.getElementById("solvenote");
+  const out = document.getElementById("solveout");
+  const nWorkers = Math.max(1, parseInt(document.getElementById("workers").value, 10) || 4);
+
+  const ids = model.rowNums.map((r) => "row " + r);
+  if (model.hashe.length === model.rowNums.length + 1) ids.push("tajenka");
+
+  out.innerHTML =
+    '<section><h2>Auto-solve</h2><span class="tajenka-word" id="solveTajenka"></span>' +
+    '<div id="units" style="margin-top:12px"></div></section>';
+  const unitsEl = document.getElementById("units");
+  const rowEls = {};
+  for (const id of ids) {
+    const el = document.createElement("div");
+    el.className = "unitrow";
+    el.innerHTML =
+      '<span class="nm">' + esc(id) + '</span>' +
+      '<span class="badge" data-b>pending</span>' +
+      '<span class="w" data-w></span><span class="sp" data-s></span>';
+    unitsEl.appendChild(el);
+    rowEls[id] = el;
+  }
+  const setBadge = (id, cls, txt) => { const b = rowEls[id].querySelector("[data-b]"); b.className = "badge " + cls; b.textContent = txt; };
+  const setWord = (id, w) => { rowEls[id].querySelector("[data-w]").textContent = chDisplay(w); };
+  const setSpeed = (id, s) => { rowEls[id].querySelector("[data-s]").textContent = s; };
+
+  btn.disabled = true;
+  note.textContent = "starting " + nWorkers + " workers…";
+  let solver;
+  try {
+    solver = await BruteSolver.init({ workers: nWorkers });
+  } catch (e) {
+    note.textContent = "could not start workers — serve over http (go run serve.go)";
+    btn.disabled = false;
+    return;
+  }
+  note.textContent = "solving…";
+
+  const auto = new AutoSolver(model, solver);
+  const timing = {};
+  auto.on("unitStart", ({ id, size }) => {
+    setBadge(id, "searching", "searching");
+    setSpeed(id, "~" + size.toLocaleString() + " combos");
+    timing[id] = { c: 0, t: Date.now(), ema: null };
+  });
+  auto.on("progress", ({ id, counter, word }) => {
+    setWord(id, word);
+    const p = timing[id];
+    if (!p) return;
+    const now = Date.now();
+    const dt = (now - p.t) / 1000;
+    if (dt < 0.15) return; // sample ~6x/s so tiny intervals can't spike the rate
+    const inst = (counter - p.c) / dt;
+    p.ema = p.ema == null ? inst : p.ema * 0.8 + inst * 0.2; // smooth
+    setSpeed(id, fmtSpeed(p.ema));
+    p.c = counter;
+    p.t = now;
+  });
+  auto.on("unitSolved", ({ id, word }) => { setBadge(id, "solved", "solved"); setWord(id, word); setSpeed(id, ""); });
+  auto.on("unitFailed", ({ id }) => { setBadge(id, "failed", "failed"); setSpeed(id, ""); });
+  auto.on("tajenka", ({ value }) => { document.getElementById("solveTajenka").textContent = chDisplay(value); });
+
+  await auto.run();
+  solver.dispose();
+  note.textContent = "done — tajenka: " + chDisplay(auto.tajenka());
+  btn.disabled = false;
+}
+
+// ---- wiring ----
+
+let model = null;
+function run() {
+  const src = document.getElementById("src").value;
+  const status = document.getElementById("status");
+  if (!src.trim()) { status.textContent = "Paste the source first."; return; }
+  status.textContent = "";
+  for (const k in overrides) delete overrides[k]; // reset per parse
+  model = parse(src);
+  render(model);
+  document.getElementById("solveout").innerHTML = "";
+  document.getElementById("solvenote").textContent = "";
+  document.getElementById("solvebar").style.display = model.rowNums.length ? "flex" : "none";
+}
+
+document.getElementById("workers").value = navigator.hardwareConcurrency || 4;
+document.getElementById("solve").addEventListener("click", startSolve);
+document.getElementById("parse").addEventListener("click", run);
+document.getElementById("clear").addEventListener("click", () => {
+  document.getElementById("src").value = "";
+  document.getElementById("out").innerHTML = "";
+  document.getElementById("solveout").innerHTML = "";
+  document.getElementById("solvebar").style.display = "none";
+});
+document.getElementById("load").addEventListener("click", () => {
+  fetch("tajenka-example.html")
+    .then(r => { if (!r.ok) throw new Error(); return r.text(); })
+    .then(t => { document.getElementById("src").value = t; run(); })
+    .catch(() => {
+      document.getElementById("status").textContent =
+        "Could not fetch tajenka-example.html (open via a local server, or just paste the source).";
+    });
+});
+</script>
+
+<script>
+// matrix rain backdrop (purely cosmetic)
+(function () {
+  const c = document.getElementById("matrix");
+  if (!c) return;
+  const ctx = c.getContext("2d");
+  const glyphs = "アァカサタナハマヤラワガザダバ0123456789ABCDEF<>/\\|=+*ﾊﾐﾋｰｳ".split("");
+  const fontSize = 14;
+  let cols, drops;
+  function resize() {
+    c.width = innerWidth;
+    c.height = innerHeight;
+    cols = Math.ceil(c.width / fontSize);
+    drops = Array.from({ length: cols }, () => (Math.random() * -50) | 0);
+  }
+  resize();
+  addEventListener("resize", resize);
+  function draw() {
+    ctx.fillStyle = "rgba(0,6,0,0.09)"; // fade -> comet trails
+    ctx.fillRect(0, 0, c.width, c.height);
+    ctx.font = fontSize + "px monospace";
+    for (let i = 0; i < cols; i++) {
+      const y = drops[i] * fontSize;
+      ctx.fillStyle = Math.random() > 0.94 ? "#d6ffe4" : "#00ff41"; // occasional bright head
+      ctx.fillText(glyphs[(Math.random() * glyphs.length) | 0], i * fontSize, y);
+      if (y > c.height && Math.random() > 0.975) drops[i] = 0;
+      drops[i]++;
+    }
+  }
+  setInterval(draw, 55);
+})();
+</script>
+</body>
+</html>
