@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tajenka → brute</title>
+<title>💀 SUPER HACKER 3000 💀 — luštič tajenek</title>
 <style>
   :root { --bg:#000600; --panel:rgba(6,20,11,.78); --ink:#36ff7a; --mut:#1f9a55; --acc:#00ff41; --line:#0e3f22; --warn:#ffb000; }
   * { box-sizing: border-box; }
@@ -22,13 +22,13 @@
   .cols { display:flex; gap:16px; align-items:flex-start; flex-wrap:wrap; }
   .cols > div { flex:1 1 340px; min-width:0; }
   .cols section { margin-top:0; }
-  textarea { width:100%; height:160px; resize:vertical; background:rgba(0,8,3,.7); color:var(--ink);
+  textarea { width:100%; height:90px; resize:vertical; background:rgba(0,8,3,.7); color:var(--ink);
              border:1px solid var(--line); border-radius:4px; padding:10px; font:12px/1.45 ui-monospace, monospace; outline:none; }
   textarea:focus { border-color:var(--acc); box-shadow:0 0 12px rgba(0,255,65,.25); }
   .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:10px 0; }
   button { background:transparent; color:var(--acc); border:1px solid var(--acc); border-radius:4px; padding:8px 14px;
            font-weight:600; font-family:inherit; cursor:pointer; text-transform:uppercase; letter-spacing:.08em;
-           text-shadow:0 0 6px rgba(0,255,65,.6); box-shadow:0 0 8px rgba(0,255,65,.1) inset; transition:.12s; }
+           white-space:nowrap; text-shadow:0 0 6px rgba(0,255,65,.6); box-shadow:0 0 8px rgba(0,255,65,.1) inset; transition:.12s; }
   button:hover { background:rgba(0,255,65,.12); box-shadow:0 0 16px rgba(0,255,65,.4); }
   button.ghost { color:var(--mut); border-color:var(--line); text-shadow:none; }
   button.ghost:hover { color:var(--ink); border-color:var(--ink); box-shadow:0 0 12px rgba(0,255,65,.2); }
@@ -47,6 +47,7 @@
   .tmpl { font-size:15px; letter-spacing:.12em; }
   .known { color:var(--acc); text-shadow:0 0 8px rgba(0,255,65,.6); }
   .unk { color:var(--mut); }
+  .shared { color:var(--acc); text-shadow:0 0 7px rgba(0,255,65,.5); }
   .cmd { font-family: ui-monospace, monospace; font-size:12.5px; background:rgba(0,8,3,.7); border:1px solid var(--line);
          border-radius:6px; padding:6px 8px; white-space:pre-wrap; word-break:break-all; }
   .groups { display:flex; gap:14px; flex-wrap:wrap; }
@@ -61,33 +62,58 @@
   #solvebar label { color:var(--mut); font-size:12px; }
   #solvebar input { background:var(--panel); color:var(--ink); border:1px solid var(--line); border-radius:6px; padding:5px; }
   .unitrow { display:flex; align-items:center; gap:10px; padding:6px 0; border-bottom:1px solid var(--line); font-size:13px; }
-  .unitrow .nm { width:74px; color:var(--mut); }
-  .badge { font-size:11px; padding:1px 8px; border-radius:999px; border:1px solid var(--line); color:var(--mut); }
+  .unitrow .nm { width:24px; color:var(--mut); text-align:center; }
+  .badge { font-size:11px; padding:1px 8px; border-radius:999px; border:1px solid var(--line); color:var(--mut); white-space:nowrap; }
   .badge.searching { color:var(--warn); border-color:var(--warn); }
   .badge.solved { color:var(--acc); border-color:var(--acc); }
   .badge.failed { color:#e0533e; border-color:#e0533e; }
   .unitrow .w { font-family:ui-monospace, monospace; letter-spacing:.12em; }
   .unitrow .sp { margin-left:auto; color:var(--mut); font-size:11px; font-family:ui-monospace, monospace; }
+  .unitrow .rowcopy { margin-left:10px; padding:2px 8px; font-size:13px; line-height:1.2; border-radius:4px; }
+  /* wide rows table: scroll sideways instead of breaking the layout */
+  .tablewrap { overflow-x:auto; -webkit-overflow-scrolling:touch; margin:0 -4px; }
+  .tablewrap table { min-width:560px; }
+  .tablewrap td, .tablewrap th { white-space:nowrap; }
+
+  @media (max-width: 640px) {
+    body { font-size:13px; }
+    header { padding:14px 14px; }
+    header p { text-align:left; font-size:12px; }
+    h1 { font-size:15px; word-break:break-word; }
+    main { padding:14px; }
+    .row { gap:8px; }
+    .row button, #solve { flex:1 1 auto; }       /* fill the row, tidy taps */
+    #solve { width:100%; white-space:normal; }    /* long label may wrap, but full width */
+    .cmd { font-size:11.5px; }
+    .unitrow { flex-wrap:wrap; gap:6px 8px; font-size:12px; }
+    .unitrow .nm { width:22px; min-width:22px; }
+    .unitrow .w { flex:1 1 auto; }
+    .unitrow .sp { font-size:10.5px; }
+    #commandsout { display:none; }   /* CLI commands are useless on a phone */
+  }
 </style>
 </head>
 <body>
 <canvas id="matrix"></canvas>
 <header>
-  <h1>tajenka@brute:~$ ./crack_tajenka<span class="cursor">&nbsp;</span></h1>
-  <p>// paste page source (Ctrl+U → select all → copy) — parsed as a string, no live DOM. then PARSE, then SOLVE.</p>
+  <h1>haker@alik:~$ ./PROLOMIT_TAJENKU<span class="cursor">&nbsp;</span></h1>
+  <p>// 🥷 VÍTEJ, HAKERE! Otevři tajenku na Alíkovi a zobraz zdroják:<br>
+  💻 na počítači dej <b>Ctrl+U</b> → <b>Ctrl+A</b> → <b>Ctrl+C</b><br>
+  📱 na mobilu napiš před adresu <code>view-source:</code> a klepni na glóbus, pak podrž a vyber vše<br>
+  …a vlož ten tajný kód sem dolů. Pak klikni NAČÍST a PROLOMIT. 1337 💚</p>
 </header>
 <main>
-  <textarea id="src" placeholder="Paste page source here…"></textarea>
+  <textarea id="src" placeholder="sem vlož tajný kód stránky (vypadá jako spousta záhadných písmenek)…"></textarea>
   <div class="row">
-    <button id="parse">Parse</button>
-    <button id="load" class="ghost">Load example</button>
-    <button id="clear" class="ghost">Clear</button>
+    <button id="parse">🔍 Načíst kód</button>
+    <button id="load" class="ghost">ukázka</button>
+    <button id="clear" class="ghost">smazat</button>
     <span id="status" class="err"></span>
   </div>
   <div id="out"></div>
   <div id="solvebar" class="row" style="display:none">
-    <button id="solve">Solve in browser (wasm)</button>
-    <label>workers <input id="workers" type="number" min="1" max="32" value="4"></label>
+    <button id="solve">💥 PROLOMIT V PROHLÍŽEČI 💥</button>
+    <label>počet hakerů <input id="workers" type="number" min="1" max="32" value="4"></label>
     <span id="solvenote" class="err"></span>
   </div>
   <div class="cols">
@@ -203,7 +229,7 @@ function render(model) {
   const { hashe, rowsMap, rowNums, groups, tajenka } = model;
 
   if (!hashe.length && !rowNums.length) {
-    out.innerHTML = '<p class="err">Nothing found. Make sure you pasted the full source (it must contain the <code>hashe:</code> script and the <code>znak-*</code> inputs).</p>';
+    out.innerHTML = '<p class="err">🤔 HMMM… nic jsem nenašel. Zkontroluj, že jsi zkopíroval CELÝ tajný kód (musí v něm být <code>hashe:</code> a políčka <code>znak-*</code>). Zkus to znovu, hakeři se nevzdávají! 💪</p>';
     return;
   }
 
@@ -224,8 +250,8 @@ function render(model) {
   // (the "Shared characters" and "Tajenka" sections are intentionally hidden)
 
   // rows table
-  html += '<section><h2>Rows</h2><table><thead><tr>' +
-    "<th>#</th><th>len</th><th>vowels</th><th>template</th><th>hash</th><th>decanon</th><th>variants</th><th>brute command</th>" +
+  html += '<section><h2>Řádky tajenky</h2><div class="tablewrap"><table><thead><tr>' +
+    "<th>#</th><th>délka</th><th>samohlásky</th><th>společné</th><th>šablona</th><th>hash</th><th>kontrola</th><th>varianty</th><th>tajný příkaz</th>" +
     "</tr></thead><tbody>";
 
   rowNums.forEach(r => {
@@ -233,7 +259,11 @@ function render(model) {
     const line = rowFor[r];
     const tmpl = templateFor(cells, groups);
     const vowels = cells.map(c => (c.vowel ? "V" : "·")).join("");
-    let hashTxt = "—", hintTxt = "—", variants = "—", cmdHtml = '<span class="err">no hash line</span>';
+    // data-pomoc group id per position (same id across rows = same letter)
+    const shared = cells.map(c => c.pomoc
+      ? '<span class="shared">' + esc(c.pomoc) + "</span>"
+      : '<span class="unk">·</span>').join("");
+    let hashTxt = "—", hintTxt = "—", variants = "—", cmdHtml = '<span class="err">chybí hash</span>';
     if (line != null) {
       const f = lineFields(line);
       hashTxt = f.hash; hintTxt = f.hint; variants = f.variants - 2;
@@ -245,20 +275,21 @@ function render(model) {
     }
     html += "<tr><td>" + r + "</td><td>" + cells.length + '</td>' +
       '<td class="mono unk">' + esc(vowels) + "</td>" +
+      '<td class="mono">' + shared + "</td>" +
       '<td class="tmpl">' + tmplHtml(tmpl) + "</td>" +
       '<td class="mono">' + esc(hashTxt) + "</td>" +
       '<td class="mono unk">' + esc(hintTxt) + "</td>" +
       "<td>" + variants + "</td>" +
       "<td>" + cmdHtml + "</td></tr>";
   });
-  html += "</tbody></table></section>";
+  html += "</tbody></table></div></section>";
 
   out.innerHTML = html;
 
   // commands go in their own column (next to the auto-solve panel)
   document.getElementById("commandsout").innerHTML =
-    '<section><h2>All commands</h2><div class="cmd" id="allcmd">' + esc(commands.join("\n")) + "</div>" +
-    '<div class="copyall"><button id="copy">Copy all</button></div></section>';
+    '<section><h2>Tajné příkazy</h2><div class="cmd" id="allcmd">' + esc(commands.join("\n")) + "</div>" +
+    '<div class="copyall"><button id="copy">📋 zkopírovat vše</button></div></section>';
 
   // wire up group inputs (live propagation)
   out.querySelectorAll(".grp input").forEach(inp => {
@@ -270,8 +301,8 @@ function render(model) {
   const copy = document.getElementById("copy");
   if (copy) copy.addEventListener("click", () => {
     navigator.clipboard.writeText(commands.join("\n")).then(() => {
-      copy.textContent = "Copied!";
-      setTimeout(() => (copy.textContent = "Copy all"), 1200);
+      copy.textContent = "✅ ZKOPÍROVÁNO!";
+      setTimeout(() => (copy.textContent = "📋 zkopírovat vše"), 1200);
     });
   });
 }
@@ -279,6 +310,8 @@ function render(model) {
 // ---- in-browser auto-solve (wasm worker pool) ----
 
 const chDisplay = (s) => (s || "").replace(/χ/g, "ch");
+// internal unit ids ("row N" / "tajenka") -> friendly Czech labels
+const unitName = (id) => id === "tajenka" ? "💎" : id.replace(/^row /, "");
 function fmtSpeed(sp) {
   let u = "";
   if (sp > 1e6) { sp /= 1e6; u = "M"; } else if (sp > 1e3) { sp /= 1e3; u = "k"; }
@@ -301,7 +334,7 @@ function buildSolvePanel() {
   if (!model || !model.rowNums.length || typeof AutoSolver === "undefined") { out.innerHTML = ""; return null; }
   const preview = new AutoSolver(model, null);
   out.innerHTML =
-    '<section><h2>Auto-solve</h2><span class="tajenka-word" id="solveTajenka"></span>' +
+    '<section><h2>🤖 Automatický hack</h2><span class="tajenka-word" id="solveTajenka"></span>' +
     '<div id="units" style="margin-top:12px"></div></section>';
   const unitsEl = document.getElementById("units");
   const rowEls = {};
@@ -311,10 +344,10 @@ function buildSolvePanel() {
     const el = document.createElement("div");
     el.className = "unitrow";
     el.innerHTML =
-      '<span class="nm">' + esc(u.id) + '</span>' +
-      '<span class="badge" data-b>pending</span>' +
+      '<span class="nm">' + esc(unitName(u.id)) + '</span>' +
+      '<span class="badge" data-b>čeká</span>' +
       '<span class="w" data-w>' + esc(chDisplay(templ)) + '</span>' +
-      '<span class="sp" data-s>~' + preview._sizeOf(cells).toLocaleString() + ' combos</span>';
+      '<span class="sp" data-s>~' + preview._sizeOf(cells).toLocaleString() + ' možností</span>';
     unitsEl.appendChild(el);
     rowEls[u.id] = el;
   }
@@ -323,6 +356,21 @@ function buildSolvePanel() {
     setBadge: (id, cls, txt) => { const b = rowEls[id].querySelector("[data-b]"); b.className = "badge " + cls; b.textContent = txt; },
     setWord: (id, w) => { rowEls[id].querySelector("[data-w]").textContent = chDisplay(w); },
     setSpeed: (id, s) => { rowEls[id].querySelector("[data-s]").textContent = s; },
+    // add a per-row copy button (clipboard = the solved word, ch instead of χ)
+    addCopy: (id, word) => {
+      if (rowEls[id].querySelector(".rowcopy")) return;
+      const b = document.createElement("button");
+      b.className = "rowcopy";
+      b.textContent = "📋";
+      b.title = "Zkopírovat „" + chDisplay(word) + "“";
+      b.addEventListener("click", () => {
+        navigator.clipboard.writeText(chDisplay(word)).then(() => {
+          b.textContent = "✅";
+          setTimeout(() => (b.textContent = "📋"), 1200);
+        });
+      });
+      rowEls[id].appendChild(b);
+    },
   };
 }
 
@@ -335,26 +383,27 @@ async function startSolve() {
 
   const panel = buildSolvePanel();
   if (!panel) return;
-  const { setBadge, setWord, setSpeed } = panel;
+  const { setBadge, setWord, setSpeed, addCopy } = panel;
   out.scrollIntoView({ behavior: "smooth", block: "start" }); // bring the whole solve section into view
 
   btn.disabled = true;
-  note.textContent = "starting " + nWorkers + " workers…";
+  note.textContent = "🔌 zapínám " + nWorkers + " hakerů…";
   let solver;
   try {
     solver = await BruteSolver.init({ workers: nWorkers });
   } catch (e) {
-    note.textContent = "could not start workers — serve over http (go run serve.go)";
+    note.textContent = "😢 hakeři nenaskočili — spusť přes server (go run serve.go)";
     btn.disabled = false;
     return;
   }
-  note.textContent = "solving…";
+  note.textContent = "🚀 HAKUJU TAJENKU… nedívej se mámě přes rameno!";
 
   const auto = new AutoSolver(model, solver);
+  auto.stepDelay = 200; // small pause between rows so the UI feels less frantic
   const timing = {};
   auto.on("unitStart", ({ id, size }) => {
-    setBadge(id, "searching", "searching");
-    setSpeed(id, "~" + size.toLocaleString() + " combos");
+    setBadge(id, "searching", "HAKUJU…");
+    setSpeed(id, "~" + size.toLocaleString() + " možností");
     timing[id] = { c: 0, t: Date.now(), ema: null, start: Date.now(), size };
   });
   auto.on("progress", ({ id, counter, word }) => {
@@ -369,19 +418,33 @@ async function startSolve() {
     let txt = fmtSpeed(p.ema);
     if ((now - p.start) / 1000 > 5 && p.ema > 0 && p.size > counter) {
       // match is equally likely anywhere in the remaining space -> expect to scan half of it
-      txt += " · ETA " + fmtEta((p.size - counter) / (2 * p.ema));
+      txt += " · zbývá ~" + fmtEta((p.size - counter) / (2 * p.ema));
     }
     setSpeed(id, txt);
     p.c = counter;
     p.t = now;
   });
-  auto.on("unitSolved", ({ id, word }) => { setBadge(id, "solved", "solved"); setWord(id, word); setSpeed(id, ""); });
-  auto.on("unitFailed", ({ id }) => { setBadge(id, "failed", "failed"); setSpeed(id, ""); });
+  // re-draw every still-unsolved unit's template so newly learned shared/tajenka
+  // letters show up immediately (e.g. ······ becomes ··A··)
+  const refreshTemplates = () => {
+    for (const u of auto.units) {
+      if (auto.solved[u.id]) continue;
+      const tmpl = auto._buildCells(u.cells).map((c) => (c.fixed ? c.fixed : "·")).join("");
+      setWord(u.id, tmpl);
+    }
+  };
+  auto.on("unitSolved", ({ id, word }) => {
+    setBadge(id, "solved", "✅ PROLOMENO!"); setWord(id, word); setSpeed(id, "");
+    if (id.indexOf("row ") === 0) addCopy(id, word); // tajenka excluded (lives inside the rows)
+    refreshTemplates(); // propagate freshly learned letters into the pending units' templates
+  });
+  auto.on("unitFailed", ({ id }) => { setBadge(id, "failed", "❌ nepovedlo se"); setSpeed(id, ""); });
   auto.on("tajenka", ({ value }) => { document.getElementById("solveTajenka").textContent = chDisplay(value); });
 
   await auto.run();
   solver.dispose();
-  note.textContent = "done — tajenka: " + chDisplay(auto.tajenka());
+  note.textContent = "🏆 HOTOVO! JSI ELITE HAKER! Tajenka je: " + chDisplay(auto.tajenka()).toUpperCase() +
+    "  ·  klikni 📋 u řádku, na Alíkovi klikni do prvního políčka řádku a dej Ctrl+V";
   btn.disabled = false;
 }
 
@@ -391,7 +454,7 @@ let model = null;
 function run() {
   const src = document.getElementById("src").value;
   const status = document.getElementById("status");
-  if (!src.trim()) { status.textContent = "Paste the source first."; return; }
+  if (!src.trim()) { status.textContent = "✋ Hej hakere, nejdřív vlož tajný kód!"; return; }
   status.textContent = "";
   for (const k in overrides) delete overrides[k]; // reset per parse
   model = parse(src);
@@ -417,7 +480,7 @@ document.getElementById("load").addEventListener("click", () => {
     .then(t => { document.getElementById("src").value = t; run(); })
     .catch(() => {
       document.getElementById("status").textContent =
-        "Could not fetch tajenka-example.html (open via a local server, or just paste the source).";
+        "😅 ukázku nejde načíst — spusť to přes server (go run serve.go), nebo prostě vlož kód ručně.";
     });
 });
 </script>

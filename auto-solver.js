@@ -28,6 +28,7 @@ class AutoSolver {
 		this.solved = {}; // unit id -> word
 		this.failed = {}; // unit id -> true
 		this.handlers = {};
+		this.stepDelay = 0; // ms to pause between units (purely cosmetic pacing)
 
 		// hashe[0] is the tajenka word; hashe[i+1] lines up with rowNums[i]
 		const offset = model.hashe.length === model.rowNums.length + 1 ? 1 : 0;
@@ -154,6 +155,8 @@ class AutoSolver {
 				this.failed[best.unit.id] = true;
 				this._emit("unitFailed", { id: best.unit.id });
 			}
+			// brief breather so each result registers before the next row starts
+			if (this.stepDelay) await new Promise((r) => setTimeout(r, this.stepDelay));
 		}
 		this._emit("done", { tajenka: this.tajenka(), solved: this.solved, failed: this.failed });
 	}
