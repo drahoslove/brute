@@ -46,7 +46,7 @@ WORKERS=15 ./brute 6dgtio 7
 
 
 ### Performance (Ryzen 7 - 8 cores - 3.7GHz - 7 workers):
- - 5 chars: ~150 million tries per second
- - 6 chars: ~135 million tries per second
- - 7 chars: ~120 million tries per second
- - 8 chars: ~105 million tries per second
+ - 5 chars: ~290 million tries per second
+ - 6 chars: ~260 million tries per second
+ - 7 chars: ~230 million tries per second
+ - 8 chars: ~200 million tries per second
